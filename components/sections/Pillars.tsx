@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { PILLARS } from "@/lib/constants";
-import { clipWipeBottom, staggerContainer, EASING } from "@/lib/animations";
+import { clipWipeBottom, numberGhostFade, staggerContainer, EASING } from "@/lib/animations";
 
 function PillarCard({
   item,
@@ -18,49 +18,81 @@ function PillarCard({
   return (
     <motion.div
       ref={ref}
-      variants={clipWipeBottom}
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
-      transition={{ delay: index * 0.15 }}
-      className="relative py-12 md:py-16"
+      className="relative py-14 md:py-20"
       style={{
-        borderBottom: "1px solid rgba(201, 151, 0, 0.12)",
+        borderBottom:
+          index < PILLARS.items.length - 1
+            ? "1px solid rgba(201, 151, 0, 0.1)"
+            : "none",
       }}
     >
-      {/* 3-column FreeGame layout: title left, description center, number right */}
-      <div className="grid grid-cols-1 md:grid-cols-[280px_1fr_80px] gap-6 md:gap-12 items-start">
-        {/* Title — bold italic like FreeGame's DrukText */}
-        <h3
-          className="font-[family-name:var(--font-barlow)] font-900 text-2xl md:text-3xl uppercase leading-tight italic"
-          style={{ color: "var(--cream)" }}
-        >
-          {item.title}
-        </h3>
+      {/* Ghost number — FreeGame massive background number */}
+      <motion.div
+        variants={numberGhostFade}
+        className="absolute top-1/2 left-0 -translate-y-1/2 font-[family-name:var(--font-barlow)] font-900 uppercase leading-none select-none pointer-events-none"
+        style={{
+          fontSize: "clamp(6rem, 15vw, 12rem)",
+          color: "var(--gold)",
+          opacity: 0.05,
+        }}
+      >
+        {item.number}
+      </motion.div>
 
-        {/* Description — monospace like FreeGame's PPSupplyMono */}
+      {/* Content — reveals after ghost number */}
+      <motion.div
+        variants={clipWipeBottom}
+        transition={{ delay: 0.15 }}
+        className="relative grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6 md:gap-16 items-start pl-4 md:pl-8"
+      >
+        {/* Title — bold condensed */}
+        <div>
+          <div
+            className="font-[family-name:var(--font-space-mono)] text-[0.65rem] uppercase tracking-widest mb-3"
+            style={{ color: "var(--gold-muted)" }}
+          >
+            {item.number}
+          </div>
+          <h3
+            className="font-[family-name:var(--font-barlow)] font-900 text-2xl md:text-3xl uppercase leading-tight"
+            style={{ color: "var(--cream)" }}
+          >
+            {item.title}
+          </h3>
+        </div>
+
+        {/* Description + detail */}
         <div>
           <p
-            className="font-[family-name:var(--font-space-mono)] text-[0.8rem] uppercase leading-relaxed"
+            className="font-[family-name:var(--font-inter)] text-sm md:text-base leading-relaxed"
             style={{ color: "var(--text-on-dark)", opacity: 0.7 }}
           >
             {item.description}
           </p>
           <p
-            className="font-[family-name:var(--font-inter)] text-sm leading-relaxed mt-4 italic"
+            className="font-[family-name:var(--font-inter)] text-sm leading-relaxed mt-4"
             style={{ color: "var(--text-muted)" }}
           >
             {item.detail}
           </p>
         </div>
+      </motion.div>
 
-        {/* Number — right aligned like FreeGame's 001-005 */}
-        <div
-          className="font-[family-name:var(--font-space-mono)] text-[0.8rem] tracking-widest text-right hidden md:block"
-          style={{ color: "var(--gold-muted)" }}
-        >
-          0{index + 1}
-        </div>
-      </div>
+      {/* Gold separator line between cards */}
+      {index < PILLARS.items.length - 1 && (
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={isInView ? { scaleX: 1 } : {}}
+          transition={{ duration: 0.8, ease: EASING.editorial, delay: 0.4 }}
+          className="absolute bottom-0 left-0 right-0 h-px"
+          style={{
+            background: "linear-gradient(90deg, transparent, var(--gold-muted), transparent)",
+            transformOrigin: "left",
+          }}
+        />
+      )}
     </motion.div>
   );
 }
@@ -76,34 +108,25 @@ export default function Pillars() {
       style={{ background: "var(--navy-deep)" }}
     >
       <div className="max-w-[1400px] mx-auto">
-        {/* Section header — FreeGame's logo + FREEGAME + PRINCIPLES layout */}
+        {/* Section header */}
         <motion.div
           ref={headerRef}
           initial={{ opacity: 0 }}
           animate={headerInView ? { opacity: 1 } : {}}
           transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row md:items-center justify-between mb-4 pb-6"
-          style={{ borderBottom: "1px solid rgba(201, 151, 0, 0.2)" }}
+          className="mb-4"
         >
-          <div className="flex items-center gap-6">
-            {/* Gold square marker — FreeGame has their logo icon here */}
-            <div
-              className="w-10 h-10 flex items-center justify-center font-[family-name:var(--font-barlow)] font-900 text-lg"
-              style={{ background: "var(--gold)", color: "var(--navy-deep)" }}
-            >
-              B
-            </div>
-            <h2
-              className="font-[family-name:var(--font-barlow)] font-900 text-4xl md:text-5xl uppercase tracking-tight"
-              style={{ color: "var(--cream)" }}
-            >
-              {SITE_NAME}
-            </h2>
-          </div>
-          <div className="flex items-center gap-3 mt-4 md:mt-0">
-            <span className="section-label">{PILLARS.label}</span>
-            <div className="gold-pulse" />
-          </div>
+          <span className="section-label">{PILLARS.label}</span>
+          <h2
+            className="font-[family-name:var(--font-barlow)] font-900 text-4xl md:text-6xl uppercase tracking-tight mt-3"
+            style={{ color: "var(--cream)" }}
+          >
+            {PILLARS.heading}
+          </h2>
+          <div
+            className="gold-line mt-6"
+            style={{ maxWidth: 120 }}
+          />
         </motion.div>
 
         {/* Pillar cards — FreeGame numbered principles */}
@@ -114,5 +137,3 @@ export default function Pillars() {
     </section>
   );
 }
-
-const SITE_NAME = "BMOC SPORTS";

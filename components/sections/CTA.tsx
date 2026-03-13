@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useInView, useMotionValue, useSpring } from "framer-motion";
 import { CTA as CTA_CONTENT, SITE } from "@/lib/constants";
 import { goldLineExpand } from "@/lib/animations";
@@ -15,6 +15,7 @@ function MagneticButton({
   primary?: boolean;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const [hovered, setHovered] = useState(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, { stiffness: 200, damping: 20 });
@@ -33,6 +34,7 @@ function MagneticButton({
   const reset = () => {
     x.set(0);
     y.set(0);
+    setHovered(false);
   };
 
   return (
@@ -40,24 +42,32 @@ function MagneticButton({
       ref={ref}
       href={href}
       onMouseMove={handleMouse}
+      onMouseEnter={() => setHovered(true)}
       onMouseLeave={reset}
-      style={{ x: springX, y: springY }}
-      className={`inline-flex items-center px-10 py-4 font-[family-name:var(--font-space-mono)] text-[0.8rem] font-700 uppercase tracking-[0.15em] transition-shadow duration-300 ${
-        primary ? "hover:shadow-[0_0_30px_rgba(12,35,64,0.3)]" : ""
-      }`}
+      style={{
+        x: springX,
+        y: springY,
+        background: primary ? "var(--navy-deep)" : "transparent",
+        color: primary ? "var(--gold-bright)" : "var(--navy-deep)",
+        border: primary ? "none" : "2px solid var(--navy-deep)",
+        padding: "1rem 2.5rem",
+        position: "relative",
+        display: "inline-flex",
+      }}
+      className="font-[family-name:var(--font-space-mono)] text-[0.8rem] font-700 uppercase tracking-[0.15em]"
       whileHover={{ scale: 1.03 }}
     >
-      <span
-        style={{
-          background: primary ? "var(--navy-deep)" : "transparent",
-          color: primary ? "var(--gold-bright)" : "var(--navy-deep)",
-          border: primary ? "none" : "2px solid var(--navy-deep)",
-          padding: "1rem 2.5rem",
-          display: "inline-flex",
-        }}
-      >
-        {children}
-      </span>
+      {children}
+      {/* Idle pulse ring — gold box-shadow animation when not hovered */}
+      {!hovered && primary && (
+        <span
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            boxShadow: "0 0 0 0 rgba(12, 35, 64, 0.4)",
+            animation: "ctaPulse 2s ease-in-out infinite",
+          }}
+        />
+      )}
     </motion.a>
   );
 }
@@ -75,17 +85,24 @@ export default function CTA() {
           "linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 50%, var(--gold) 100%)",
       }}
     >
-      {/* Ghost watermark — FreeGame's pre-footer massive text */}
+      {/* Inline keyframe for pulse ring */}
+      <style>{`
+        @keyframes ctaPulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(12, 35, 64, 0.4); }
+          50% { box-shadow: 0 0 0 10px rgba(12, 35, 64, 0); }
+        }
+      `}</style>
+
+      {/* Ghost watermark — "GO" */}
       <div
-        className="absolute bottom-0 left-0 right-0 font-[family-name:var(--font-barlow)] font-900 uppercase leading-none select-none pointer-events-none text-center"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-[family-name:var(--font-barlow)] font-900 uppercase leading-none select-none pointer-events-none"
         style={{
-          fontSize: "clamp(8rem, 22vw, 22rem)",
+          fontSize: "clamp(12rem, 30vw, 30rem)",
           color: "var(--navy-deep)",
           opacity: 0.04,
-          transform: "translateY(20%)",
         }}
       >
-        LEGACY
+        GO
       </div>
 
       <motion.div
